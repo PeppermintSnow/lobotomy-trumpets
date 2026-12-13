@@ -102,7 +102,16 @@ int main() {
     zwlr_layer_surface_v1_add_listener(s.layer_surface, &layer_surface_listener,
                                        &s);
     zwlr_layer_surface_v1_set_size(s.layer_surface, WIDTH, HEIGHT);
+    zwlr_layer_surface_v1_set_keyboard_interactivity(
+            s.layer_surface, ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE);
 
+    struct wl_region *empty_region = wl_compositor_create_region(s.compositor);
+    if (empty_region) {
+        wl_surface_set_input_region(s.surface, empty_region);
+        wl_region_destroy(empty_region);
+    }
+
+    // commit
     wl_surface_commit(s.surface);
     while (!s.configured && wl_display_roundtrip(s.display) != 1) {}
 
