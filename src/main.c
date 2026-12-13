@@ -19,7 +19,7 @@ int main() {
     }
 
     struct wl_registry *registry = wl_display_get_registry(s.display);
-    wl_registry_add_listener(registry, &registry_listener, NULL);
+    wl_registry_add_listener(registry, &registry_listener, &s);
     wl_display_roundtrip(s.display);
 
     wl_display_disconnect(s.display);
