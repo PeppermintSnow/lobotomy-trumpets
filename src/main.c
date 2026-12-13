@@ -1,23 +1,27 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/mman.h>
-
 #include <unistd.h>
+
 #include <wayland-client-core.h>
 #include <wayland-client-protocol.h>
+#include "wlr-layer-shell-unstable-v1-client.h"
 
+#include "layer_surface.h"
 #include "shm.h"
 #include "state.h"
 #include "registry.h"
-#include "wlr-layer-shell-unstable-v1-client.h"
 
 #define WIDTH 1920
 #define HEIGHT 1080
+#define STRIDE WIDTH * 4
 
 int main() {
     struct state s = {
-        .running = 1
+        .running = 1,
+        .configured = 0
     };
 
     s.display = wl_display_connect(NULL);
@@ -26,6 +30,7 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    // globals
     struct wl_registry *registry = wl_display_get_registry(s.display);
     wl_registry_add_listener(registry, &registry_listener, &s);
     wl_display_roundtrip(s.display);
@@ -35,7 +40,8 @@ int main() {
         goto fail_globals;
     }
 
-    size_t pool_size = (WIDTH * 4) * HEIGHT;
+    // shm
+    size_t pool_size = STRIDE * HEIGHT;
     int shm_fd = allocate_shm_file(pool_size);
     if (shm_fd < 0) {
         perror("failed to allocate shm file");
@@ -43,7 +49,7 @@ int main() {
     }
     
     uint8_t *pool_data = mmap(NULL, pool_size, PROT_READ | PROT_WRITE, 
-                             MAP_SHARED, shm_fd, 0);
+                              MAP_SHARED, shm_fd, 0);
     if (pool_data == MAP_FAILED) {
         perror("failed to map pool data");
         goto fail_pool_data;
@@ -51,6 +57,46 @@ int main() {
     
     struct wl_shm_pool *pool = wl_shm_create_pool(s.shm, shm_fd, pool_size);
     close(shm_fd);
+    
+    // tmp
+    size_t idx = 0;
+    size_t offset = HEIGHT * STRIDE * idx;
+    struct wl_buffer *buffer = wl_shm_pool_create_buffer(pool, offset, WIDTH,
+            HEIGHT, STRIDE,
+            WL_SHM_FORMAT_ARGB8888);
+    uint32_t *pixels = (uint32_t *)&pool_data[offset];
+
+    /* Example: 50% opaque dark tint (or set r/g/b in 0..128 and alpha = 0x80) */
+    uint32_t a = 0x80u;
+    uint32_t r = 0x00u;
+    uint32_t g = 0x00u;
+    uint32_t b = 0x00u;
+    uint32_t argb_50 = (a << 24) | (r << 16) | (g << 8) | b;
+
+    size_t count = (size_t)WIDTH * (size_t)HEIGHT;
+    for (size_t i = 0; i < count; i++) {
+        pixels[i] = argb_50;
+    }
+    // end tmp
+
+    // surface
+    s.surface = wl_compositor_create_surface(s.compositor);
+    s.layer_surface = 
+        zwlr_layer_shell_v1_get_layer_surface(s.layer_shell, s.surface, NULL,
+                                              ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY,
+                                              "lobotomy_trumpets");
+    zwlr_layer_surface_v1_add_listener(s.layer_surface, &layer_surface_listener,
+                                       &s);
+    zwlr_layer_surface_v1_set_size(s.layer_surface, WIDTH, HEIGHT);
+
+    wl_surface_commit(s.surface);
+    while (!s.configured && wl_display_roundtrip(s.display) != 1) {}
+
+    wl_surface_attach(s.surface, buffer, 0, 0);
+    wl_surface_damage_buffer(s.surface, 0, 0, WIDTH, HEIGHT);
+    wl_surface_commit(s.surface);
+
+    while (s.running && wl_display_dispatch(s.display) != 1) {}
 
     // cleanup
     wl_registry_destroy(registry);

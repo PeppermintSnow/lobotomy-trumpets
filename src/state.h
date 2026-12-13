@@ -7,9 +7,12 @@
 struct state {
     struct wl_display *display;
     struct wl_compositor *compositor;
+    struct wl_surface *surface;
     struct zwlr_layer_shell_v1 *layer_shell;
+    struct zwlr_layer_surface_v1 *layer_surface;
     struct wl_shm *shm;
     char running;
+    char configured;
 };
 
 #endif
