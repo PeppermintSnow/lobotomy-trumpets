@@ -1,5 +1,6 @@
 #include <string.h>
 
+#include <wayland-client-protocol.h>
 #include <wayland-client.h>
 
 #include "state.h"
@@ -8,17 +9,21 @@
 static void registry_add_object(void *data, struct wl_registry *registry, 
                                 uint32_t name, const char *interface,
                                 uint32_t version) {
-    struct state *state = data;
+    struct state *s = data;
 
     if (!strcmp(interface, wl_compositor_interface.name))
-        state->compositor = wl_registry_bind(registry, name, 
-                                             &wl_compositor_interface,
-                                             version < 6 ? version : 6);
+        s->compositor = wl_registry_bind(registry, name, 
+                                         &wl_compositor_interface,
+                                         version < 6 ? version : 6);
+
+    if (!strcmp(interface, wl_shm_interface.name))
+        s->shm = wl_registry_bind(registry, name, &wl_shm_interface,
+                                  version < 3 ? version : 3);
 
     if (!strcmp(interface, zwlr_layer_shell_v1_interface.name))
-        state->layer_shell = wl_registry_bind(registry, name, 
-                                              &zwlr_layer_shell_v1_interface,
-                                              version < 5 ? version : 5);
+        s->layer_shell = wl_registry_bind(registry, name, 
+                                          &zwlr_layer_shell_v1_interface,
+                                          version < 5 ? version : 5);
 }
 
 static void registry_remove_object(void *data, struct wl_registry *registry, 
