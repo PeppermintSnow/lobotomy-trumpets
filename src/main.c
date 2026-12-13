@@ -66,16 +66,30 @@ int main() {
             WL_SHM_FORMAT_ARGB8888);
     uint32_t *pixels = (uint32_t *)&pool_data[offset];
 
-    /* Example: 50% opaque dark tint (or set r/g/b in 0..128 and alpha = 0x80) */
-    uint32_t a = 0x80u;
-    uint32_t r = 0x00u;
-    uint32_t g = 0x00u;
-    uint32_t b = 0x00u;
-    uint32_t argb_50 = (a << 24) | (r << 16) | (g << 8) | b;
+    size_t img_w = 128;
+    size_t img_h = 128;
 
-    size_t count = (size_t)WIDTH * (size_t)HEIGHT;
-    for (size_t i = 0; i < count; i++) {
-        pixels[i] = argb_50;
+    size_t margin = 16;
+    size_t corners[4][2] = {
+        { margin, margin },                                 // top-left
+        { WIDTH - img_w - margin, margin },                 // top-right
+        { margin, HEIGHT - img_h - margin },                // bottom-left
+        { WIDTH - img_w - margin, HEIGHT - img_h - margin}  // bottom-right
+    };
+
+    for (size_t c = 0; c < 4; c++) {
+        size_t base_x = corners[c][0];
+        size_t base_y = corners[c][1];
+
+        for (size_t y = 0; y < img_h; y++) {
+            for (size_t x = 0; x < img_w; x++) {
+                size_t px = base_x + x;
+                size_t py = base_y + y;
+
+                if (px < WIDTH && py < HEIGHT)
+                    pixels[py * WIDTH + px] = 0x8000FF00;
+            }
+        }
     }
     // end tmp
 
