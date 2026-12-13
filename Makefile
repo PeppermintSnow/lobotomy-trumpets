@@ -13,35 +13,58 @@ CFLAGS ?= -Wall -Wextra -I$(GEN_DIR)
 LDFLAGS ?= -lwayland-client
 
 # protocol files
-PROTO_XML ?= wlr-layer-shell-unstable-v1.xml
-PROTO_HDR := $(GEN_DIR)/wlr-layer-shell-unstable-v1-client.h
-PROTO_SRC := $(GEN_DIR)/wlr-layer-shell-unstable-v1-protocol.c
+WLR_SHELL_XML ?= /usr/share/wlr-protocols/unstable/wlr-layer-shell-unstable-v1.xml
+WLR_SHELL_HDR := $(GEN_DIR)/wlr-layer-shell-unstable-v1-client.h
+WLR_SHELL_SRC := $(GEN_DIR)/wlr-layer-shell-unstable-v1-protocol.c
+
+XDG_SHELL_XML ?= /usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml
+XDG_SHELL_HDR := $(GEN_DIR)/xdg-shell-client.h
+XDG_SHELL_SRC := $(GEN_DIR)/xdg-shell-protocol.c
 
 # build artifacts
 SRCS := $(wildcard $(SRC_DIR)/*.c)
 OBJS := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRCS)) \
-        $(OBJ_DIR)/wlr-layer-shell-unstable-v1-protocol.o
+        $(OBJ_DIR)/wlr-layer-shell-unstable-v1-protocol.o \
+        $(OBJ_DIR)/xdg-shell-protocol.o
 TARGET := $(BUILD_DIR)/lobotomy-trumpet
 
 .PHONY: all clean
 
 all: $(TARGET)
 
-$(PROTO_HDR): $(PROTO_XML)
+# protocol gen
+
+$(XDG_SHELL_HDR): $(XDG_SHELL_XML)
 	mkdir -p $(GEN_DIR)
 	$(WAYLAND_SCANNER) client-header $< $@
 
-$(PROTO_SRC): $(PROTO_XML)
+$(XDG_SHELL_SRC): $(XDG_SHELL_XML)
 	mkdir -p $(GEN_DIR)
 	$(WAYLAND_SCANNER) private-code $< $@
 
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(PROTO_HDR)
+$(WLR_SHELL_HDR): $(WLR_SHELL_XML)
+	mkdir -p $(GEN_DIR)
+	$(WAYLAND_SCANNER) client-header $< $@
+
+$(WLR_SHELL_SRC): $(WLR_SHELL_XML)
+	mkdir -p $(GEN_DIR)
+	$(WAYLAND_SCANNER) private-code $< $@
+
+# compiling
+
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(WLR_SHELL_HDR) $(XDG_SHELL_HDR)
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OBJ_DIR)/wlr-layer-shell-unstable-v1-protocol.o: $(PROTO_SRC) $(PROTO_HDR)
+$(OBJ_DIR)/wlr-layer-shell-unstable-v1-protocol.o: $(WLR_SHELL_SRC) $(WLR_SHELL_HDR)
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/xdg-shell-protocol.o: $(XDG_SHELL_SRC) $(XDG_SHELL_HDR)
+	mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# linking
 
 $(TARGET): $(OBJS)
 	mkdir -p $(BUILD_DIR)
