@@ -7,16 +7,16 @@
 
 #include <wayland-client-core.h>
 #include <wayland-client-protocol.h>
+#include "png_read.h"
 #include "wlr-layer-shell-unstable-v1-client.h"
 
+#include "dimensions.h"
 #include "layer_surface.h"
 #include "shm.h"
 #include "state.h"
 #include "registry.h"
 
-#define WIDTH 1920
-#define HEIGHT 1080
-#define STRIDE WIDTH * 4
+#define STRIDE SURFACE_W * 4
 
 int main() {
     struct state s = {
@@ -41,7 +41,7 @@ int main() {
     }
 
     // shm
-    size_t pool_size = STRIDE * HEIGHT;
+    size_t pool_size = STRIDE * SURFACE_H;
     int shm_fd = allocate_shm_file(pool_size);
     if (shm_fd < 0) {
         perror("failed to allocate shm file");
@@ -58,40 +58,17 @@ int main() {
     struct wl_shm_pool *pool = wl_shm_create_pool(s.shm, shm_fd, pool_size);
     close(shm_fd);
     
-    // tmp
     size_t idx = 0;
-    size_t offset = HEIGHT * STRIDE * idx;
-    struct wl_buffer *buffer = wl_shm_pool_create_buffer(pool, offset, WIDTH,
-            HEIGHT, STRIDE,
+    size_t offset = SURFACE_H * STRIDE * idx;
+    struct wl_buffer *buffer = wl_shm_pool_create_buffer(pool, offset, SURFACE_W,
+            SURFACE_H, STRIDE,
             WL_SHM_FORMAT_ARGB8888);
     uint32_t *pixels = (uint32_t *)&pool_data[offset];
 
-    size_t img_w = 128;
-    size_t img_h = 128;
-
-    size_t margin = 16;
-    size_t corners[4][2] = {
-        { margin, margin },                                 // top-left
-        { WIDTH - img_w - margin, margin },                 // top-right
-        { margin, HEIGHT - img_h - margin },                // bottom-left
-        { WIDTH - img_w - margin, HEIGHT - img_h - margin}  // bottom-right
-    };
-
-    for (size_t c = 0; c < 4; c++) {
-        size_t base_x = corners[c][0];
-        size_t base_y = corners[c][1];
-
-        for (size_t y = 0; y < img_h; y++) {
-            for (size_t x = 0; x < img_w; x++) {
-                size_t px = base_x + x;
-                size_t py = base_y + y;
-
-                if (px < WIDTH && py < HEIGHT)
-                    pixels[py * WIDTH + px] = 0x8000FF00;
-            }
-        }
-    }
-    // end tmp
+    png_read(pixels, 0, 0, 1, 1, 255, "./assets/corner1.png");
+    png_read(pixels, SURFACE_W, 0, 0, 0, 255, "./assets/title1.png");
+    png_read(pixels, 0, SURFACE_H, 1, 0, 255, "./assets/corner1.png");
+    png_read(pixels, SURFACE_W, SURFACE_H, 0, 0, 255, "./assets/corner1.png");
 
     // surface
     s.surface = wl_compositor_create_surface(s.compositor);
@@ -101,7 +78,7 @@ int main() {
                                               "lobotomy_trumpets");
     zwlr_layer_surface_v1_add_listener(s.layer_surface, &layer_surface_listener,
                                        &s);
-    zwlr_layer_surface_v1_set_size(s.layer_surface, WIDTH, HEIGHT);
+    zwlr_layer_surface_v1_set_size(s.layer_surface, SURFACE_W, SURFACE_H);
     zwlr_layer_surface_v1_set_keyboard_interactivity(
             s.layer_surface, ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE);
 
@@ -116,7 +93,7 @@ int main() {
     while (!s.configured && wl_display_roundtrip(s.display) != 1) {}
 
     wl_surface_attach(s.surface, buffer, 0, 0);
-    wl_surface_damage_buffer(s.surface, 0, 0, WIDTH, HEIGHT);
+    wl_surface_damage_buffer(s.surface, 0, 0, SURFACE_W, SURFACE_H);
     wl_surface_commit(s.surface);
 
     while (s.running && wl_display_dispatch(s.display) != 1) {}
