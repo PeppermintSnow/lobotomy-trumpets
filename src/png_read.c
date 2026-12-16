@@ -7,8 +7,8 @@
 #include "dimensions.h"
 #include "png_read.h"
 
-int png_read(uint32_t *pixels, size_t bx, size_t by, uint8_t flip_x,
-             uint8_t flip_y, uint8_t alpha, char *path) {
+int png_read(uint32_t *pixels, uint32_t *master, size_t bx, size_t by, 
+             uint8_t flip_x, uint8_t flip_y, char *path) {
     png_image img;
     memset(&img, 0, sizeof(img));
     img.version = PNG_IMAGE_VERSION;
@@ -63,12 +63,12 @@ int png_read(uint32_t *pixels, size_t bx, size_t by, uint8_t flip_x,
             uint32_t g = src_row[x * 4 + 2];
             uint32_t b = src_row[x * 4 + 3];
 
-            uint32_t pa = (a * alpha + 127) / 255;
             uint32_t pr = (r * a + 127) / 255;
             uint32_t pg = (g * a + 127) / 255;
             uint32_t pb = (b * a + 127) / 255;
 
-            pixels[py * SURFACE_W + px] = (pa << 24) | (pr << 16) | (pg << 8) | pb;
+            pixels[py * SURFACE_W + px] = (0 << 24) | (pr << 16) | (pg << 8) | pb;
+            master[py * SURFACE_W + px] = (a << 24) | (r << 16) | (g << 8) | b;
         }
     }
     

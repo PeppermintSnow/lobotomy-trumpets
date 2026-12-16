@@ -17,6 +17,7 @@
 #include "shm.h"
 #include "state.h"
 #include "registry.h"
+#include "render.h"
 
 #define STRIDE SURFACE_W * 4
 
@@ -66,11 +67,12 @@ int main() {
             SURFACE_H, STRIDE,
             WL_SHM_FORMAT_ARGB8888);
     uint32_t *pixels = (uint32_t *)&pool_data[offset];
+    uint32_t *master = malloc(SURFACE_W * SURFACE_H * sizeof(uint32_t));
 
-    png_read(pixels, 0, 0, 1, 1, 255, "./assets/corner1.png");
-    png_read(pixels, SURFACE_W, 0, 0, 0, 255, "./assets/title1.png");
-    png_read(pixels, 0, SURFACE_H, 1, 0, 255, "./assets/corner1.png");
-    png_read(pixels, SURFACE_W, SURFACE_H, 0, 0, 255, "./assets/corner1.png");
+    png_read(pixels, master, 0, 0, 1, 1, "./assets/corner1.png");
+    png_read(pixels, master, SURFACE_W, 0, 0, 0, "./assets/title1.png");
+    png_read(pixels, master, 0, SURFACE_H, 1, 0, "./assets/corner1.png");
+    png_read(pixels, master, SURFACE_W, SURFACE_H, 0, 0, "./assets/corner1.png");
 
     // surface
     s.surface = wl_compositor_create_surface(s.compositor);
@@ -103,7 +105,18 @@ int main() {
     pthread_create(&thread_audio, NULL, play_trumpet, "./assets/trumpet1.wav");
 
     // loop
-    while (s.running && wl_display_dispatch(s.display) != 1) {}
+    while (s.running) {
+        render_trumpet(pixels, master, 1920 * 1080);
+        wl_surface_attach(s.surface, buffer, 0, 0);
+        wl_surface_damage_buffer(s.surface, 0, 0, 1920, 1080);
+        wl_surface_commit(s.surface);
+        wl_display_flush(s.display);
+
+        if (wl_display_flush(s.display) == -1)
+            break;
+
+        usleep(16666);
+    }
     pthread_join(thread_audio, NULL);
 
     // cleanup

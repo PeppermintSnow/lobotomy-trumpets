@@ -4,7 +4,7 @@
 #include <png.h>
 #include <stdint.h>
 
-int png_read(uint32_t *pixels, size_t bx, size_t by, uint8_t flip_x,
-             uint8_t flip_y, uint8_t alpha, char *path);
+int png_read(uint32_t *pixels, uint32_t *master, size_t bx, size_t by, 
+             uint8_t flip_x, uint8_t flip_y, char *path);
 
 #endif
