@@ -1,5 +1,5 @@
-#ifndef SHM_H
-#define SHM_H
+#ifndef LCORP_TRUMPETS_SHM_H
+#define LCORP_TRUMPETS_SHM_H
 
 #include <stdlib.h>
 

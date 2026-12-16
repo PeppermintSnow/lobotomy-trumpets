@@ -1,5 +1,5 @@
-#ifndef PNG_READ_H
-#define PNG_READ_H
+#ifndef LCORP_TRUMPETS_PNG_READ_H
+#define LCORP_TRUMPETS_PNG_READ_H
 
 #include <png.h>
 #include <stdint.h>

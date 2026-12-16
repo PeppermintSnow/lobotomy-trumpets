@@ -1,5 +1,5 @@
-#ifndef LAYER_SURFACE_H
-#define LAYER_SURFACE_H
+#ifndef LCORP_TRUMPETS_LAYER_SURFACE_H
+#define LCORP_TRUMPETS_LAYER_SURFACE_H
 
 #include "wlr-layer-shell-unstable-v1-client.h"
 

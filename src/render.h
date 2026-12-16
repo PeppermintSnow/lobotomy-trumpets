@@ -1,5 +1,5 @@
-#ifndef RENDER_H
-#define RENDER_H
+#ifndef LCORP_TRUMPETS_RENDER_H
+#define LCORP_TRUMPETS_RENDER_H
 
 #include <stddef.h>
 #include <stdint.h>

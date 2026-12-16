@@ -1,7 +1,8 @@
-#ifndef STATE_H
-#define STATE_H
+#ifndef LCORP_TRUMPETS_STATE_H
+#define LCORP_TRUMPETS_STATE_H
 
 #include <wayland-client.h>
+
 #include "wlr-layer-shell-unstable-v1-client.h"
 
 struct state {

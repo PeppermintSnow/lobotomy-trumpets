@@ -1,5 +1,5 @@
-#ifndef REGISTRY_H
-#define REGISTRY_H
+#ifndef LCORP_TRUMPETS_REGISTRY_H
+#define LCORP_TRUMPETS_REGISTRY_H
 
 #include <wayland-client.h>
 
