@@ -10,7 +10,7 @@ OBJ_DIR := build/obj
 
 # flags
 CFLAGS ?= -Wall -Wextra -I$(GEN_DIR)
-LDFLAGS ?= -lwayland-client -lpng
+LDFLAGS ?= -lwayland-client -lpng -lasound
 
 # protocol files
 WLR_SHELL_XML ?= /usr/share/wlr-protocols/unstable/wlr-layer-shell-unstable-v1.xml

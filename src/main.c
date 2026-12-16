@@ -1,3 +1,4 @@
+#include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -7,11 +8,12 @@
 
 #include <wayland-client-core.h>
 #include <wayland-client-protocol.h>
-#include "png_read.h"
 #include "wlr-layer-shell-unstable-v1-client.h"
 
+#include "audio.h"
 #include "dimensions.h"
 #include "layer_surface.h"
+#include "png_read.h"
 #include "shm.h"
 #include "state.h"
 #include "registry.h"
@@ -96,7 +98,13 @@ int main() {
     wl_surface_damage_buffer(s.surface, 0, 0, SURFACE_W, SURFACE_H);
     wl_surface_commit(s.surface);
 
+    // audio
+    pthread_t thread_audio;
+    pthread_create(&thread_audio, NULL, play_trumpet, "./assets/trumpet1.wav");
+
+    // loop
     while (s.running && wl_display_dispatch(s.display) != 1) {}
+    pthread_join(thread_audio, NULL);
 
     // cleanup
     wl_registry_destroy(registry);
