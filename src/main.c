@@ -10,20 +10,18 @@
 #include <wayland-client-protocol.h>
 #include "wlr-layer-shell-unstable-v1-client.h"
 
-#include "audio.h"
-#include "dimensions.h"
-#include "layer_surface.h"
-#include "png_read.h"
-#include "shm.h"
-#include "state.h"
-#include "registry.h"
-#include "render.h"
+#include "audio/audio.h"
+#include "app.h"
+#include "wayland/layer_surface.h"
+#include "display/png_read.h"
+#include "wayland/shm.h"
+#include "wayland/registry.h"
+#include "display/render.h"
 
 #define STRIDE SURFACE_W * 4
 
 int main() {
     struct state s = {
-        .running = 1,
         .configured = 0
     };
 
@@ -105,7 +103,7 @@ int main() {
     pthread_create(&thread_audio, NULL, play_trumpet, "./assets/trumpet1.wav");
 
     // loop
-    while (s.running) {
+    while (1) {
         render_trumpet(pixels, master, 1920 * 1080);
         wl_surface_attach(s.surface, buffer, 0, 0);
         wl_surface_damage_buffer(s.surface, 0, 0, 1920, 1080);

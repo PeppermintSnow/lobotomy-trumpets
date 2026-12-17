@@ -1,6 +1,6 @@
 #include "wlr-layer-shell-unstable-v1-client.h"
 
-#include "state.h"
+#include "../app.h"
 
 static void layer_surface_configure(void *data, 
                                     struct zwlr_layer_surface_v1 *layer_surface,

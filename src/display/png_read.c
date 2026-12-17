@@ -4,7 +4,7 @@
 #include <string.h>
 #include <png.h>
 
-#include "dimensions.h"
+#include "../app.h"
 #include "png_read.h"
 
 int png_read(uint32_t *pixels, uint32_t *master, size_t bx, size_t by, 

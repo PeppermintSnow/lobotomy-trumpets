@@ -3,7 +3,7 @@
 #include <wayland-client-protocol.h>
 #include <wayland-client.h>
 
-#include "state.h"
+#include "../app.h"
 #include "registry.h"
 
 static void registry_add_object(void *data, struct wl_registry *registry, 
