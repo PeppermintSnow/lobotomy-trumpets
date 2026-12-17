@@ -22,8 +22,8 @@ XDG_SHELL_HDR := $(GEN_DIR)/xdg-shell-client.h
 XDG_SHELL_SRC := $(GEN_DIR)/xdg-shell-protocol.c
 
 # build artifacts
-SRCS := $(wildcard $(SRC_DIR)/*.c)
-OBJS := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRCS)) \
+SRCS := $(shell find $(SRC_DIR) -name '*.c')
+OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o) \
         $(OBJ_DIR)/wlr-layer-shell-unstable-v1-protocol.o \
         $(OBJ_DIR)/xdg-shell-protocol.o
 TARGET := $(BUILD_DIR)/lobotomy-trumpet
@@ -53,7 +53,7 @@ $(WLR_SHELL_SRC): $(WLR_SHELL_XML)
 # compiling
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(WLR_SHELL_HDR) $(XDG_SHELL_HDR)
-	mkdir -p $(OBJ_DIR)
+	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(OBJ_DIR)/wlr-layer-shell-unstable-v1-protocol.o: $(WLR_SHELL_SRC) $(WLR_SHELL_HDR)
