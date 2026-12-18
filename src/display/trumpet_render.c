@@ -14,10 +14,18 @@ static uint32_t compute_alpha(int min, int max) {
 
     alpha += step;
 
+    // max; oscillate backward
     if (alpha >= max) {
         alpha = max;
         step = -step;
-    } else if (alpha <= min) {
+        first_pass = false;
+    }
+
+    // min; oscillate forward
+    if (alpha <= min) {
+        // first pass; fade-in
+        if (first_pass)
+            return alpha;
         alpha = min;
         step = -step;
     }
@@ -26,7 +34,7 @@ static uint32_t compute_alpha(int min, int max) {
 }
 
 void trumpet_render(state_t *s, size_t pixel_count) {
-    uint32_t global_a = compute_alpha(0, 255);
+    uint32_t global_a = compute_alpha(128, 255);
 
     for (size_t i = 0; i < pixel_count; i++) {
         uint32_t pixel = s->master_argb[i];
