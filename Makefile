@@ -7,6 +7,7 @@ SRC_DIR := src
 BUILD_DIR := build
 GEN_DIR := build/gen
 OBJ_DIR := build/obj
+BENCH_DIR := benchmark
 
 # flags
 CFLAGS ?= -Wall -Wextra -I$(GEN_DIR)
@@ -22,13 +23,17 @@ XDG_SHELL_HDR := $(GEN_DIR)/xdg-shell-client.h
 XDG_SHELL_SRC := $(GEN_DIR)/xdg-shell-protocol.c
 
 # build artifacts
-SRCS := $(shell find $(SRC_DIR) -name '*.c')
+SRCS := $(shell find $(SRC_DIR) -name "*.c")
 OBJS := $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o) \
         $(OBJ_DIR)/wlr-layer-shell-unstable-v1-protocol.o \
         $(OBJ_DIR)/xdg-shell-protocol.o
+
+BENCH_SRCS := $(shell find $(BENCH_DIR) -name "*.c")
+BENCH_BINS := $(BENCH_SRCS:$(BENCH_DIR)/%.c=$(BUILD_DIR)/%)
+
 TARGET := $(BUILD_DIR)/lobotomy-trumpet
 
-.PHONY: all clean
+.PHONY: all clean bench
 
 all: $(TARGET)
 
@@ -49,6 +54,18 @@ $(WLR_SHELL_HDR): $(WLR_SHELL_XML)
 $(WLR_SHELL_SRC): $(WLR_SHELL_XML)
 	mkdir -p $(GEN_DIR)
 	$(WAYLAND_SCANNER) private-code $< $@
+
+# benchmarks
+
+$(BUILD_DIR)/bench_audio: $(BENCH_DIR)/bench_audio.c $(SRC_DIR)/audio/trumpet_play.c
+	mkdir -p $(BUILD_DIR)
+	$(CC) $(CFLAGS) -O2 -g $^ -o $@ $(LDFLAGS) -pthread
+
+bench: $(BENCH_BINS)
+	for bin in $(BENCH_BINS); do \
+		echo "--- $$bin ---"; \
+		"$$bin"; \
+	done
 
 # compiling
 
