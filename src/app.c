@@ -50,7 +50,7 @@ void app_init(state_t *s) {
     s->buffer = wl_shm_pool_create_buffer(s->pool, offset, SURFACE_W, 
                                          SURFACE_H, SURFACE_STRIDE, 
                                          WL_SHM_FORMAT_ARGB8888);
-    s->pixels_shm = (uint32_t *)((uint8_t *)s->pool_data + offset);
+    s->shm_pixels = (uint32_t *)((uint8_t *)s->pool_data + offset);
     s->master_argb = malloc(SURFACE_W * SURFACE_H * sizeof(uint32_t));
 
     // surface

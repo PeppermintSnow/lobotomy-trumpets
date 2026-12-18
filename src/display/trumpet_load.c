@@ -89,12 +89,12 @@ int trumpet_load(state_t *s, char *assets_path, char trumpet) {
     printf("%s", corner_path);
     fflush(stdout);
 
-    trumpet_png_load(s->pixels_shm, s->master_argb, 0, 0, 1, 1, corner_path);
-    trumpet_png_load(s->pixels_shm, s->master_argb, SURFACE_W, 0, 0, 0, 
+    trumpet_png_load(s->shm_pixels, s->master_argb, 0, 0, 1, 1, corner_path);
+    trumpet_png_load(s->shm_pixels, s->master_argb, SURFACE_W, 0, 0, 0, 
                      title_path);
-    trumpet_png_load(s->pixels_shm, s->master_argb, 0, SURFACE_H, 1, 0, 
+    trumpet_png_load(s->shm_pixels, s->master_argb, 0, SURFACE_H, 1, 0, 
                      corner_path);
-    trumpet_png_load(s->pixels_shm, s->master_argb, SURFACE_W, SURFACE_H, 0, 0, 
+    trumpet_png_load(s->shm_pixels, s->master_argb, SURFACE_W, SURFACE_H, 0, 0, 
                      corner_path);
 
     return EXIT_SUCCESS;

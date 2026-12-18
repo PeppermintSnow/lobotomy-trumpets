@@ -29,7 +29,7 @@ typedef struct state {
     // app buffers
     uint8_t *pool_data;     // mapped pool data
     size_t pool_size;       // size of mapped pool data
-    uint32_t *pixels_shm;   // 4-channel WxH buffer; premultiplied ARGB
+    uint32_t *shm_pixels;   // 4-channel WxH buffer; premultiplied ARGB
     uint32_t *master_argb;  // WxH constant buffer of source image; raw ARGB
 } state_t;
 

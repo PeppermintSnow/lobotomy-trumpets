@@ -41,7 +41,7 @@ void trumpet_render(state_t *s, size_t pixel_count) {
         uint32_t raw_a = (pixel >> 24) & 0xFF;
 
         if (raw_a == 0) {
-            s->pixels_shm[i] = 0x00000000;
+            s->shm_pixels[i] = 0x00000000;
             continue;
         }
 
@@ -54,11 +54,6 @@ void trumpet_render(state_t *s, size_t pixel_count) {
         uint32_t pg = (g * pa + 127) / 255;
         uint32_t pb = (b * pa + 127) / 255;
 
-        s->pixels_shm[i] = (pa << 24) | (pr << 16) | (pg << 8) | pb;
+        s->shm_pixels[i] = (pa << 24) | (pr << 16) | (pg << 8) | pb;
     }
-
-    wl_surface_attach(s->surface, s->buffer, 0, 0);
-    wl_surface_damage_buffer(s->surface, 0, 0, SURFACE_W, SURFACE_H);
-    wl_surface_commit(s->surface);
-    wl_display_flush(s->display);
 }
