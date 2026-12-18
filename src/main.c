@@ -14,16 +14,29 @@
 
 #define STRIDE SURFACE_W * 4
 
-int main() {
-    struct state s = {0};
+int main(int argc, char **argv) {
+    const char trumpet_level = argc < 2 
+        ? '1' 
+        : argv[1][0] < '1' || argv[1][0] > '3' 
+            ? '1'
+            : argv[1][0];
+    const char *trumpet_assets = argc < 3
+        ? "./assets"
+        : argv[2];
 
+    // init
+    struct state s = {0};
     app_init(&s);
 
-    trumpet_load(&s, "./assets/", '1');
+    // display
+    trumpet_load(&s, "./assets/", trumpet_level);
 
     // audio
+    char audio_path[256];
+    sprintf(audio_path, "%s/trumpet%c.wav", trumpet_assets, trumpet_level);
+
     pthread_t thread_audio;
-    pthread_create(&thread_audio, NULL, play_trumpet, "./assets/trumpet1.wav");
+    pthread_create(&thread_audio, NULL, play_trumpet, audio_path);
 
     // loop
     while (1) {
