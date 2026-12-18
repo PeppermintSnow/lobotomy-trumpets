@@ -1,8 +1,14 @@
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <time.h>
 
+#include <wayland-client.h>
+
+#include "../app.h"
+
 static uint32_t compute_alpha(int min, int max) {
+    static bool first_pass = true;
     static int alpha = 0;
     static int step = 4;
 
@@ -19,15 +25,15 @@ static uint32_t compute_alpha(int min, int max) {
     return alpha;
 }
 
-void render_trumpet(uint32_t *pixels, uint32_t *master, size_t pixel_count) {
+void trumpet_render(state_t *s, size_t pixel_count) {
     uint32_t global_a = compute_alpha(0, 255);
 
     for (size_t i = 0; i < pixel_count; i++) {
-        uint32_t pixel = master[i];
+        uint32_t pixel = s->master_argb[i];
         uint32_t raw_a = (pixel >> 24) & 0xFF;
 
         if (raw_a == 0) {
-            pixels[i] = 0x00000000;
+            s->pixels_shm[i] = 0x00000000;
             continue;
         }
 
@@ -40,6 +46,11 @@ void render_trumpet(uint32_t *pixels, uint32_t *master, size_t pixel_count) {
         uint32_t pg = (g * pa + 127) / 255;
         uint32_t pb = (b * pa + 127) / 255;
 
-        pixels[i] = (pa << 24) | (pr << 16) | (pg << 8) | pb;
+        s->pixels_shm[i] = (pa << 24) | (pr << 16) | (pg << 8) | pb;
     }
+
+    wl_surface_attach(s->surface, s->buffer, 0, 0);
+    wl_surface_damage_buffer(s->surface, 0, 0, SURFACE_W, SURFACE_H);
+    wl_surface_commit(s->surface);
+    wl_display_flush(s->display);
 }

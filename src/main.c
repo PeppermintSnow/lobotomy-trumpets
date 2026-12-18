@@ -10,7 +10,7 @@
 #include "audio/audio.h"
 #include "app.h"
 #include "display/trumpet_load.h"
-#include "display/render.h"
+#include "display/trumpet_render.h"
 
 #define STRIDE SURFACE_W * 4
 
@@ -40,11 +40,7 @@ int main(int argc, char **argv) {
 
     // loop
     while (1) {
-        render_trumpet(s.pixels_shm, s.master_argb, 1920 * 1080);
-        wl_surface_attach(s.surface, s.buffer, 0, 0);
-        wl_surface_damage_buffer(s.surface, 0, 0, 1920, 1080);
-        wl_surface_commit(s.surface);
-        wl_display_flush(s.display);
+        trumpet_render(&s, SURFACE_W * SURFACE_H);
 
         if (wl_display_flush(s.display) == -1)
             break;
