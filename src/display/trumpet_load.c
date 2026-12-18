@@ -5,10 +5,12 @@
 #include <png.h>
 
 #include "../app.h"
-#include "png_read.h"
+#include "trumpet_load.h"
 
-int png_read(uint32_t *pixels, uint32_t *master, size_t bx, size_t by, 
-             uint8_t flip_x, uint8_t flip_y, char *path) {
+// loads a png image to 
+static int trumpet_png_load(uint32_t *pixels, uint32_t *master, size_t bx, 
+                           size_t by, uint8_t flip_x, uint8_t flip_y, 
+                           char *path) {
     png_image img;
     memset(&img, 0, sizeof(img));
     img.version = PNG_IMAGE_VERSION;
@@ -73,5 +75,27 @@ int png_read(uint32_t *pixels, uint32_t *master, size_t bx, size_t by,
     }
     
     png_image_free(&img);
+    return EXIT_SUCCESS;
+}
+
+int trumpet_load(state_t *s, char *assets_path, char trumpet) {
+    char corner_path[256];
+    char title_path[256];
+
+    sprintf(corner_path, "%s/corner%c.png", assets_path, trumpet);
+    sprintf(title_path, "%s/title%c.png", assets_path, trumpet);
+
+    fflush(stdout);
+    printf("%s", corner_path);
+    fflush(stdout);
+
+    trumpet_png_load(s->pixels_shm, s->master_argb, 0, 0, 1, 1, corner_path);
+    trumpet_png_load(s->pixels_shm, s->master_argb, SURFACE_W, 0, 0, 0, 
+                     title_path);
+    trumpet_png_load(s->pixels_shm, s->master_argb, 0, SURFACE_H, 1, 0, 
+                     corner_path);
+    trumpet_png_load(s->pixels_shm, s->master_argb, SURFACE_W, SURFACE_H, 0, 0, 
+                     corner_path);
+
     return EXIT_SUCCESS;
 }

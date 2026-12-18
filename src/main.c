@@ -9,7 +9,7 @@
 
 #include "audio/audio.h"
 #include "app.h"
-#include "display/png_read.h"
+#include "display/trumpet_load.h"
 #include "display/render.h"
 
 #define STRIDE SURFACE_W * 4
@@ -19,13 +19,7 @@ int main() {
 
     app_init(&s);
 
-    png_read(s.pixels_shm, s.master_argb, 0, 0, 1, 1, "./assets/corner1.png");
-    png_read(s.pixels_shm, s.master_argb, SURFACE_W, 0, 0, 0,
-             "./assets/title1.png");
-    png_read(s.pixels_shm, s.master_argb, 0, SURFACE_H, 1, 0, 
-             "./assets/corner1.png");
-    png_read(s.pixels_shm, s.master_argb, SURFACE_W, SURFACE_H, 0, 0,
-             "./assets/corner1.png");
+    trumpet_load(&s, "./assets/", '1');
 
     // audio
     pthread_t thread_audio;
