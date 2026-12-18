@@ -7,7 +7,7 @@
 #include <wayland-client-core.h>
 #include <wayland-client-protocol.h>
 
-#include "audio/audio.h"
+#include "audio/trumpet_play.h"
 #include "app.h"
 #include "display/trumpet_load.h"
 #include "display/trumpet_render.h"
@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
     sprintf(audio_path, "%s/trumpet%c.wav", trumpet_assets, trumpet_level);
 
     pthread_t thread_audio;
-    pthread_create(&thread_audio, NULL, play_trumpet, audio_path);
+    pthread_create(&thread_audio, NULL, trumpet_play, audio_path);
 
     // render frame callback
     trumpet_render(&s, SURFACE_W * SURFACE_H);

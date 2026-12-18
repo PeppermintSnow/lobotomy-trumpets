@@ -2,9 +2,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "audio.h"
+#include "trumpet_play.h"
 
-void *play_trumpet(void *arg) {
+void *trumpet_play(void *arg) {
     const char *path = arg;
 
     snd_pcm_t *handle;
