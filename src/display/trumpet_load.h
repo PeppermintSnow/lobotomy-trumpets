@@ -6,6 +6,6 @@
 
 #include "../app.h"
 
-int trumpet_load(state_t *s, char *assets_path, char trumpet);
+int trumpet_load(state_t *s, const char *assets_path, const char trumpet);
 
 #endif

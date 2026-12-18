@@ -11,6 +11,8 @@
 #include "wlr-layer-shell-unstable-v1-client.h"
 
 void app_init(state_t *s) {
+    s->running = true;
+
     s->display = wl_display_connect(NULL);
     if (!s->display) {
         perror("failed to connect display");
@@ -87,6 +89,8 @@ error:
 }
 
 void app_free(state_t *s) {
+    s->running = false;
+
     if (s->layer_surface)
         zwlr_layer_surface_v1_destroy(s->layer_surface);
     if (s->surface)

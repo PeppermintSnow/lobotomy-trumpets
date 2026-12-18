@@ -11,8 +11,7 @@
 #include "app.h"
 #include "display/trumpet_load.h"
 #include "display/trumpet_render.h"
-
-#define STRIDE SURFACE_W * 4
+#include "wayland/frame_callback.h"
 
 int main(int argc, char **argv) {
     const char trumpet_level = argc < 2 
@@ -28,8 +27,8 @@ int main(int argc, char **argv) {
     struct state s = {0};
     app_init(&s);
 
-    // display
-    trumpet_load(&s, "./assets/", trumpet_level);
+    // load display assets
+    trumpet_load(&s, trumpet_assets, trumpet_level);
 
     // audio
     char audio_path[256];
@@ -38,15 +37,21 @@ int main(int argc, char **argv) {
     pthread_t thread_audio;
     pthread_create(&thread_audio, NULL, play_trumpet, audio_path);
 
-    // loop
-    while (1) {
-        trumpet_render(&s, SURFACE_W * SURFACE_H);
+    // render frame callback
+    trumpet_render(&s, SURFACE_W * SURFACE_H);
+    wl_surface_attach(s.surface, s.buffer, 0, 0);
+    wl_surface_damage_buffer(s.surface, 0, 0, SURFACE_W, SURFACE_H);
 
-        if (wl_display_flush(s.display) == -1)
+    struct wl_callback *cb_next = wl_surface_frame(s.surface);
+    wl_callback_add_listener(cb_next, &frame_callback_listener, &s);
+
+    wl_surface_commit(s.surface);
+
+    // loop
+    while (s.running)
+        if (wl_display_dispatch(s.display) < 0)
             break;
 
-        usleep(16666);
-    }
     pthread_join(thread_audio, NULL);
 
     // cleanup

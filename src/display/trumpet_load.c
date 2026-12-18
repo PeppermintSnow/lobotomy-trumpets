@@ -78,7 +78,7 @@ static int trumpet_png_load(uint32_t *pixels, uint32_t *master, size_t bx,
     return EXIT_SUCCESS;
 }
 
-int trumpet_load(state_t *s, char *assets_path, char trumpet) {
+int trumpet_load(state_t *s, const char *assets_path, const char trumpet) {
     char corner_path[256];
     char title_path[256];
 
@@ -86,7 +86,6 @@ int trumpet_load(state_t *s, char *assets_path, char trumpet) {
     sprintf(title_path, "%s/title%c.png", assets_path, trumpet);
 
     fflush(stdout);
-    printf("%s", corner_path);
     fflush(stdout);
 
     trumpet_png_load(s->shm_pixels, s->master_argb, 0, 0, 1, 1, corner_path);

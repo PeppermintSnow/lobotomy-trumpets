@@ -24,6 +24,7 @@ typedef struct state {
     struct wl_buffer *buffer;
     struct wl_shm *shm;
 
+    bool running;           // running flag
     bool configured;        // wayland config flag
 
     // app buffers
