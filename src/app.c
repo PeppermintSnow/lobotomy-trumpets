@@ -2,11 +2,13 @@
 #include <stdlib.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#include <wayland-client-protocol.h>
 
 #include "app.h"
 #include "wayland/layer_surface.h"
 #include "wayland/registry.h"
 #include "wayland/shm.h"
+#include "wlr-layer-shell-unstable-v1-client.h"
 
 void app_init(state_t *s) {
     s->display = wl_display_connect(NULL);
@@ -26,29 +28,29 @@ void app_init(state_t *s) {
     }
 
     // shm
-    size_t pool_size = SURFACE_W * SURFACE_H * 4;
-    int shm_fd = allocate_shm_file(pool_size);
+    s->pool_size = SURFACE_W * SURFACE_H * 4;
+    int shm_fd = allocate_shm_file(s->pool_size);
     if (shm_fd < 0) {
         perror("failed to allocate shm file");
         goto error;
     }
     
-    uint8_t *pool_data = mmap(NULL, pool_size, PROT_READ | PROT_WRITE, 
-                              MAP_SHARED, shm_fd, 0);
-    if (pool_data == MAP_FAILED) {
+    s->pool_data = mmap(NULL, s->pool_size, PROT_READ | PROT_WRITE, 
+                        MAP_SHARED, shm_fd, 0);
+    if (s->pool_data == MAP_FAILED) {
         perror("failed to map pool data");
         goto error;
     }
     
-    struct wl_shm_pool *pool = wl_shm_create_pool(s->shm, shm_fd, pool_size);
+    s->pool = wl_shm_create_pool(s->shm, shm_fd, s->pool_size);
     close(shm_fd);
     
     size_t idx = 0;
     size_t offset = SURFACE_H * SURFACE_W * 4 * idx;
-    s->buffer = wl_shm_pool_create_buffer(pool, offset, SURFACE_W, 
+    s->buffer = wl_shm_pool_create_buffer(s->pool, offset, SURFACE_W, 
                                          SURFACE_H, SURFACE_STRIDE, 
                                          WL_SHM_FORMAT_ARGB8888);
-    s->pixels_shm = (uint32_t *)&pool_data[offset];
+    s->pixels_shm = (uint32_t *)((uint8_t *)s->pool_data + offset);
     s->master_argb = malloc(SURFACE_W * SURFACE_H * sizeof(uint32_t));
 
     // surface
@@ -61,7 +63,9 @@ void app_init(state_t *s) {
                                        s);
     zwlr_layer_surface_v1_set_size(s->layer_surface, SURFACE_W, SURFACE_H);
     zwlr_layer_surface_v1_set_keyboard_interactivity(
-            s->layer_surface, ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE);
+        s->layer_surface, 
+        ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE
+    );
 
     struct wl_region *empty_region = wl_compositor_create_region(s->compositor);
     if (empty_region) {
@@ -71,22 +75,38 @@ void app_init(state_t *s) {
 
     // commit and configure
     wl_surface_commit(s->surface);
-    while (!s->configured && wl_display_roundtrip(s->display) != 1) {}
-    
+    while (!s->configured)
+        if (wl_display_roundtrip(s->display) < 0)
+            break;
+
     return;
 
 error:
-    if (shm_fd) 
-        close(shm_fd);
-    if (s->registry) 
+    app_free(s);
+    exit(EXIT_FAILURE);
+}
+
+void app_free(state_t *s) {
+    if (s->layer_surface)
+        zwlr_layer_surface_v1_destroy(s->layer_surface);
+    if (s->surface)
+        wl_surface_destroy(s->surface);
+    if (s->master_argb)
+        free(s->master_argb);
+    if (s->buffer)
+        wl_buffer_destroy(s->buffer);
+    if (s->pool)
+        wl_shm_pool_destroy(s->pool);
+    if (s->pool_data && s->pool_data != MAP_FAILED)
+        munmap(s->pool_data, s->pool_size);
+    if (s->registry)
         wl_registry_destroy(s->registry);
-    if (s->compositor)
-        wl_compositor_destroy(s->compositor);
-    if (s->layer_shell) 
-        zwlr_layer_shell_v1_destroy(s->layer_shell);
     if (s->shm)
         wl_shm_destroy(s->shm);
-
-    wl_display_disconnect(s->display);
-    exit(EXIT_FAILURE);
+    if (s->layer_shell) 
+        zwlr_layer_shell_v1_destroy(s->layer_shell);
+    if (s->compositor)
+        wl_compositor_destroy(s->compositor);
+    if (s->display)
+        wl_display_disconnect(s->display);
 }

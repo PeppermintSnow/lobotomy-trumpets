@@ -23,7 +23,7 @@ static void registry_add_object(void *data, struct wl_registry *registry,
 
     if (!strcmp(interface, wl_shm_interface.name))
         s->shm = wl_registry_bind(registry, name, &wl_shm_interface,
-                                  version < 3 ? version : 3);
+                                  version < 2 ? version : 2);
 
 }
 

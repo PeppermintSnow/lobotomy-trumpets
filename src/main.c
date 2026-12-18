@@ -6,7 +6,6 @@
 
 #include <wayland-client-core.h>
 #include <wayland-client-protocol.h>
-#include "wlr-layer-shell-unstable-v1-client.h"
 
 #include "audio/audio.h"
 #include "app.h"
@@ -48,11 +47,6 @@ int main() {
     pthread_join(thread_audio, NULL);
 
     // cleanup
-    wl_registry_destroy(s.registry);
-    wl_compositor_destroy(s.compositor);
-    zwlr_layer_shell_v1_destroy(s.layer_shell);
-    wl_shm_destroy(s.shm);
-
-    wl_display_disconnect(s.display);
+    app_free(&s);
     return EXIT_SUCCESS;
 }
