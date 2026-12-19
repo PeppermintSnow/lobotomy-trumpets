@@ -15,7 +15,7 @@ state_file="${XDG_RUNTIME_DIR:-/tmp}/lobotomy-trumpets.level"
 
 if [[ "$bstatus" != "Discharging" ]]; then
     rm -f "$state_file"
-    pkill -TERM -x lobotomy-trumpet 2>/dev/null || true
+    systemctl --user stop "lobotomy-trumpet-alert.service" 2>/dev/null || true
     exit 0
 fi
 
@@ -33,6 +33,7 @@ fi
 
 if (( $level > $last_level )); then
     printf "%s" "$level" > "$state_file"
-    pkill -TERM -x lobotomy-trumpet 2>/dev/null || true
-    exec "$executable" "$level" "$assets_dir"
+    systemctl --user stop "lobotomy-trumpet-alert.service" 2>/dev/null || true
+    systemd-run --user --collect --unit="lobotomy-trumpet-alert" \
+        "$executable" "$level" "$assets_dir"
 fi

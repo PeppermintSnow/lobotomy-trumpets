@@ -3,7 +3,7 @@ Description=Poll Battery Details for Lobotomy Trumpets
 
 [Timer]
 OnBootSec=30s
-OnUnitActiveSec=30s
+OnUnitInactiveSec=30s
 AccuracySec=5
 
 [Install]
